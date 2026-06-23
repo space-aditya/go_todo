@@ -1,0 +1,31 @@
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node
+internal/frontend/node_modules/
+internal/frontend/dist/
+
+# Go
+vendor/
+
+# Docker
+Dockerfile*
+docker-compose*
+
+# Documentation
+*.md
+LICENSE
+
+# Temp
+tmp/
+temp/
+
+# Scripts
+run.sh

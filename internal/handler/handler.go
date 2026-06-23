@@ -25,7 +25,6 @@ func New(s store.Storer, logger *zap.SugaredLogger) *Handler {
 
 // RegisterRoutes remains unchanged
 func (h *Handler) RegisterRoutes(r chi.Router) {
-	r.Get("/", h.DefaultPage)
 	r.Route("/todos", func(r chi.Router) {
 		r.Get("/", h.List)
 		r.Post("/", h.Create)
@@ -35,12 +34,6 @@ func (h *Handler) RegisterRoutes(r chi.Router) {
 			r.Delete("/", h.Delete)
 		})
 	})
-}
-
-func (h *Handler) DefaultPage(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html")
-	w.WriteHeader(http.StatusOK)
-	_, _ = w.Write([]byte("<h1>Welcome to the Todo API</h1><p>Use the /todos endpoint to manage your tasks.</p>"))
 }
 
 func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
