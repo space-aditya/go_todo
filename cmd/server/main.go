@@ -17,11 +17,20 @@ import (
 	_ "github.com/golang-migrate/migrate/v4/source/file"
 	_ "github.com/lib/pq"
 
+	"github.com/go-chi/cors"
+	"github.com/space-aditya/go_todo/internal"
+
 	"github.com/space-aditya/go_todo/internal/handler"
 	"github.com/space-aditya/go_todo/internal/middleware"
 	"github.com/space-aditya/go_todo/internal/store"
 	"go.uber.org/zap"
 )
+
+func handlerToFunc(h http.Handler) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		h.ServeHTTP(w, r)
+	}
+}
 
 func main() {
 	// Initialize Zap logger based on environment
@@ -62,6 +71,16 @@ func main() {
 	// Create router
 	r := chi.NewRouter()
 
+	// ── CORS middleware ──────────────────────────────
+	r.Use(cors.Handler(cors.Options{
+		AllowedOrigins:   []string{"http://localhost:5173", "http://localhost:3000"}, // add more if needed
+		AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-CSRF-Token"},
+		ExposedHeaders:   []string{"Link"},
+		AllowCredentials: true,
+		MaxAge:           300, // preflight cache duration
+	}))
+
 	// Middleware stack
 	r.Use(chimw.RealIP)
 	r.Use(chimw.RequestID)
@@ -72,6 +91,8 @@ func main() {
 	r.Use(chimw.Timeout(30 * time.Second))
 
 	h.RegisterRoutes(r)
+
+	r.NotFound(handlerToFunc(internal.FrontendHandler()))
 
 	srv := &http.Server{
 		Addr:         addr,
